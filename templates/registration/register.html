@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Sign up · SpendWise{% endblock %}
+{% block content %}
+<div class="auth-wrap"><div class="card auth-card">
+  <h1 class="page-title">Create your account</h1>
+  <p class="page-sub">Start tracking in minutes.</p>
+  <form method="post">{% csrf_token %}
+    {% for field in form %}
+    <div class="form-row">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<small class="help">{{ field.help_text|safe }}</small>{% endif %}
+      {% if field.errors %}<small class="error">{{ field.errors|striptags }}</small>{% endif %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary full-w">Sign up</button>
+  </form>
+  <p class="auth-foot">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+</div></div>
+{% endblock %}
+{% block scripts %}<script>document.querySelectorAll('.auth-card input').forEach(i=>i.classList.add('field-input'));</script>{% endblock %}

@@ -1,0 +1,5 @@
+Django>=5.0,<6.0
+whitenoise>=6.6
+# MySQL (optional): pip install mysqlclient
+# mysqlclient>=2.2
+# Production server (optional): gunicorn>=22.0

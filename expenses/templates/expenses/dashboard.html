@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · SpendWise{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Hey {{ user.username }} 👋</h1>
+    <p class="page-sub">Your spending at a glance.</p>
+  </div>
+  <a href="{% url 'expense_add' %}" class="btn btn-primary">+ Add Expense</a>
+</div>
+
+<section class="stat-grid">
+  <div class="stat-card accent">
+    <span class="stat-label">This month</span>
+    <span class="stat-num">₹{{ this_month|floatformat:0 }}</span>
+    {% if mom_change is not None %}
+      <span class="stat-foot {% if mom_up %}up{% else %}down{% endif %}">
+        {% if mom_up %}▲{% else %}▼{% endif %} {{ mom_change }}% vs last month
+      </span>
+    {% else %}<span class="stat-foot">no data last month</span>{% endif %}
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Last month</span>
+    <span class="stat-num">₹{{ last_month|floatformat:0 }}</span>
+    <span class="stat-foot">total spent</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Avg / day</span>
+    <span class="stat-num">₹{{ avg_per_day|floatformat:0 }}</span>
+    <span class="stat-foot">this month</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">All time</span>
+    <span class="stat-num">₹{{ all_time|floatformat:0 }}</span>
+    <span class="stat-foot">{{ count }} transactions</span>
+  </div>
+</section>
+
+{% if biggest %}
+<div class="insight-banner">
+  💡 Your biggest category this month is <b>{{ biggest.label }}</b> at <b>₹{{ biggest.total|floatformat:0 }}</b>{% if mom_change is not None %} — you're spending <b>{% if mom_up %}{{ mom_change }}% more{% else %}{{ mom_change|cut:"-" }}% less{% endif %}</b> than last month.{% endif %}
+</div>
+{% endif %}
+
+<div class="dash-cols">
+  <section class="panel">
+    <h2 class="panel-title">This month by category</h2>
+    {% if category_breakdown %}
+      <div class="chart-wrap"><canvas id="catChart"></canvas></div>
+      <ul class="cat-legend">
+        {% for c in category_breakdown %}
+        <li><span class="dot" style="background:{{ c.color }}"></span>{{ c.label }} <b>₹{{ c.total|floatformat:0 }}</b></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty"><p>No spending recorded this month yet.</p><a href="{% url 'expense_add' %}" class="btn btn-primary">Add an expense</a></div>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title">Last 6 months</h2>
+    <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+    <h2 class="panel-title" style="margin-top:1.6rem">Recent</h2>
+    {% if recent %}
+    <ul class="recent-list">
+      {% for e in recent %}
+      <li>
+        <a href="{{ e.get_absolute_url }}"><span class="cat-tag" style="background:{{ e.color }}1a;color:{{ e.color }}">{{ e.get_category_display }}</span> {{ e.description|default:"—" }}</a>
+        <span class="amt">₹{{ e.amount|floatformat:0 }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<div class="empty small"><p>No expenses yet.</p></div>{% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const gridColor = 'rgba(20,30,40,.08)';
+{% if category_breakdown %}
+new Chart(document.getElementById('catChart'), {
+  type: 'doughnut',
+  data: { labels: {{ pie_labels|safe }}, datasets: [{ data: {{ pie_values|safe }}, backgroundColor: {{ pie_colors|safe }}, borderWidth: 0, hoverOffset: 6 }] },
+  options: { cutout: '62%', plugins: { legend: { display: false } }, maintainAspectRatio: false }
+});
+{% endif %}
+new Chart(document.getElementById('trendChart'), {
+  type: 'bar',
+  data: { labels: {{ trend_labels|safe }}, datasets: [{ data: {{ trend_values|safe }}, backgroundColor: '#0f9d6e', borderRadius: 6, maxBarThickness: 34 }] },
+  options: {
+    plugins: { legend: { display: false } },
+    maintainAspectRatio: false,
+    scales: {
+      y: { beginAtZero: true, grid: { color: gridColor }, ticks: { callback: v => '₹' + v } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Import CSV · SpendWise{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="page-title">Import from CSV</h1></div>
+<div class="card form">
+  <p class="muted" style="margin-bottom:1rem">Upload a CSV with columns: <code>date, amount, category, description, payment_method</code>. Dates as <code>YYYY-MM-DD</code>. Unknown categories become "Other". Tip: export first to see the exact format.</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="form-row">
+      <label for="{{ form.csv_file.id_for_label }}">{{ form.csv_file.label }}</label>
+      {{ form.csv_file }}
+      {% if form.csv_file.errors %}<small class="error">{{ form.csv_file.errors|striptags }}</small>{% endif %}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Import</button>
+      <a href="{% url 'expense_list' %}" class="link-btn">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Expense · SpendWise{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">₹{{ expense.amount|floatformat:0 }}</h1>
+    <p class="page-sub">{{ expense.description|default:"No description" }}</p>
+  </div>
+  <span class="cat-tag lg" style="background:{{ expense.color }}1a;color:{{ expense.color }}">{{ expense.get_category_display }}</span>
+</div>
+<div class="card detail">
+  <dl class="detail-grid">
+    <div><dt>Date</dt><dd>{{ expense.date|date:"M j, Y" }}</dd></div>
+    <div><dt>Category</dt><dd>{{ expense.get_category_display }}</dd></div>
+    <div><dt>Payment</dt><dd>{{ expense.get_payment_method_display }}</dd></div>
+  </dl>
+  <div class="form-actions">
+    <a href="{% url 'expense_edit' expense.pk %}" class="btn btn-primary">Edit</a>
+    <a href="{% url 'expense_delete' expense.pk %}" class="btn danger-btn">Delete</a>
+    <a href="{% url 'expense_list' %}" class="link-btn">Back</a>
+  </div>
+</div>
+{% endblock %}
