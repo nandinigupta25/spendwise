@@ -87,4 +87,4 @@ Dates are `YYYY-MM-DD`. Category accepts the key (`FOOD`) or label (`Food & Dini
 
 ---
 
-<p align="center"><i>Built by Arjun Tyagi · know where your money actually goes.</i></p>
+<p align="center"><i>Built by Nandini Gupta · know where your money actually goes.</i></p>
